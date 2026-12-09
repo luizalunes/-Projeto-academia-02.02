@@ -1,0 +1,18 @@
+[project]
+name = "endpoints-academia"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "alembic>=1.20.1",
+    "bcrypt==4.0.1",
+    "fastapi[standard]>=0.165.0",
+    "passlib[bcrypt]>=1.7.4",
+    "python-dateutil>=4.0.0",
+    "python-dotenv>=1.2.4",
+    "python-jose[cryptography]>=3.5.0",
+    "python-multipart>=0.0.34",
+    "sqlalchemy>=2.1.9",
+    "uvicorn[standard]>=0.54.0",
+]

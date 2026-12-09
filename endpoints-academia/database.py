@@ -1,0 +1,336 @@
+from sqlalchemy import create_engine, Column, String, Integer, ForeignKey, Date, Float, Boolean
+from sqlalchemy.orm import declarative_base, relationship
+
+db = create_engine("sqlite:///banco.db")
+
+Base = declarative_base()
+
+
+class Usuario(Base):
+    __tablename__ = "usuario"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    nome = Column("nome", String, nullable=True)
+    email = Column("email", String, nullable=True, unique=True)
+    senha= Column("senha", String, nullable=True)
+    telefone= Column("telefone", String)
+    sexo= Column("sexo", String)
+    foto= Column("foto", String)
+
+
+    matricula = relationship(
+        "Matricula",
+        back_populates= "usuario",
+        cascade= "all"
+    )
+
+    treino_usuario = relationship(
+        "Treino_Usuario",
+        back_populates= "usuario",
+        cascade= "all"
+    )
+
+    avaliacaofisica = relationship(
+        "AvaliacaoFisica",
+        back_populates= "usuario",
+        cascade= "all"
+    )
+
+
+    def __init__(self, nome, email, senha, sexo, telefone = None, foto = None):
+        self.nome = nome
+        self.email = email
+        self.senha = senha
+        self.telefone = telefone
+        self.sexo = sexo
+        self.foto = foto
+
+
+class Instrutor(Base):
+    __tablename__ = "instrutor"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    nome = Column("nome", String, nullable=True)
+    email = Column("email", String, nullable=True, unique=True)
+    senha= Column("senha", String, nullable=True)
+    telefone= Column("telefone", String, nullable=True)
+    administrador = Column("administrador", Boolean, nullable= True)
+
+    alteracao_treino = relationship(
+        "Alteracao_Treino",
+        back_populates="instrutor"
+    )
+
+    def __init__(self, nome, email, senha, telefone = None, administrador = False):
+            self.nome = nome
+            self.email = email
+            self.senha = senha
+            self.telefone = telefone
+            self.administrador = administrador
+
+class Treino(Base):
+    __tablename__ = "treino"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    nome = Column("nome", String, nullable=True)
+    objetivo = Column("objetivo", String)
+    descricao = Column("descricao", String)
+
+    treino_exercicio = relationship(
+        "Treino_Exercicio",
+        back_populates= "treino",
+        cascade= "all"
+    )
+
+    treino_usuario = relationship(
+        "Treino_Usuario",
+        back_populates= "treino",
+        cascade= "all"
+    )
+
+    alteracao_treino = relationship(
+        "Alteracao_Treino",
+        back_populates="treino",
+        cascade= "all"
+    )
+
+    def __init__(self, nome, objetivo, descricao = None):
+         self.nome = nome
+         self.objetivo = objetivo
+         self.descricao = descricao
+
+
+class Exercicio(Base):
+    __tablename__ = "exercicio"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    nome = Column("nome", String, nullable=True)
+    grupo = Column("grupo", String, nullable=True)
+    imagem = Column("imagem", String, nullable=True)
+    video = Column("video", String)
+
+    series = relationship(
+        "Series",
+        cascade= "all",
+        back_populates= "exercicio"
+    )
+
+    treino_exercicio = relationship(
+        "Treino_Exercicio",
+        back_populates= "exercicio",
+        cascade= "all"
+    )
+
+    def __init__(self, nome, grupo, imagem, video = None):
+        self.nome = nome
+        self.grupo = grupo
+        self.imagem =  imagem
+        self.video = video
+
+class Series(Base):
+    __tablename__ = "series"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    numero = Column("numero", Integer, nullable=True)
+    peso = Column("peso", Float, default= 0)
+    id_exercicio = Column("id_exercicio", Integer, ForeignKey("exercicio.id"))
+
+    exercicio = relationship(
+        "Exercicio",
+        back_populates= "series"
+    )
+
+class Plano(Base):
+    __tablename__ = "plano"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    nome = Column("nome", String, nullable=True)
+    valor = Column("valor", Float, nullable=True)
+    descricao = Column("descricao", String, nullable=True)
+    duracao = Column("duracao", String, nullable=True)
+
+    matricula = relationship(
+        "Matricula",
+        back_populates= "plano"
+    )
+
+    def __init__(self, nome, valor, descricao, duracao):
+         self.nome = nome
+         self.valor = valor
+         self.descricao = descricao
+         self.duracao = duracao
+
+
+class Matricula(Base):
+    __tablename__ = "matricula"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("usuario.id"), nullable=True)
+    id_plano = Column("id_plano", Integer, ForeignKey("plano.id"), nullable=True)
+    status = Column("status", String, nullable=True)
+    data_inicio = Column("data_inicio", Date)
+    data_vencimento = Column("data_vencimento", Date, nullable=True)
+    data_pagamento = Column("data_pagamento", Date, default= None)
+
+    usuario = relationship(
+        "Usuario",
+        back_populates= "matricula"
+    )
+
+    plano = relationship(
+        "Plano",
+        back_populates="matricula"
+    )
+
+    def __init__(self, id_usuario, id_plano, data_inicio, data_vencimento, status = "ativo", ):
+        self.id_usuario = id_usuario
+        self.id_plano = id_plano
+        self.data_inicio = data_inicio
+        self.data_vencimento = data_vencimento
+        self.status = status
+
+class AvaliacaoFisica(Base):
+    __tablename__ = "avaliacaofisica"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    resumo = Column("resumo", String)
+    peso = Column("peso", Float, nullable=True)
+    gorduracorporal = Column("gorduracorporal", Float, nullable=True)
+    imc = Column("imc", Float, nullable= True)
+    fcrepouso = Column("fceposuo", Integer, nullable=True)
+    bracoesquerdo = Column("bracoesquerdo", Float, default= 0)
+    bracodireito = Column("bracodireito", Float, default=0)
+    cintura = Column("cintura", Float, default=0)
+    abdomen = Column("abdomen", Float, default=0)
+    quadril = Column("quadril", Float, default=0)
+    coxaesquerda = Column("coxaesquerda", Float, default=0)
+    coxadireita = Column("coxadireita", Float, default=0)
+    panturrilhaesquerda = Column("panturrilhaesquerda", Float, default=0)
+    panturrilhadireita = Column("panturrilhadireita", Float, default=0)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("usuario.id"), nullable= True)
+
+    usuario = relationship(
+        "Usuario",
+        back_populates="avaliacaofisica"
+    )
+
+    avaliacaofisica_problemafisico = relationship(
+        "AvaliacaoFisica_ProblemaFisico",
+        back_populates= "avaliacaofisica",
+        cascade= "all"
+    )
+
+    def __init__(self, resumo, peso, gorduracorporal, imc, fcrepouso, bracoesquerdo, bracodireito, cintura, abdomen, quadril, coxaesquerda, coxadireita, panturrilhaesquerda, panturrilhadireita, id_usuario):
+        self.resumo = resumo
+        self.peso = peso
+        self.gorduracorporal = gorduracorporal
+        self.imc = imc
+        self.fcrepouso = fcrepouso
+        self.bracoesquerdo = bracoesquerdo
+        self.bracodireito = bracodireito
+        self.cintura = cintura
+        self.abdomen = abdomen
+        self.quadril = quadril
+        self.coxaesquerda = coxaesquerda
+        self.coxadireita = coxadireita
+        self.panturrilhaesquerda = panturrilhaesquerda
+        self.panturrilhadireita = panturrilhadireita
+        self.id_usuario = id_usuario
+
+class ProblemaFisico(Base):
+    __tablename__ = "problemafiscio"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    descricao = Column("descricao", String, nullable=True)
+
+    avaliacaofisica_problemafisico = relationship(
+        "AvaliacaoFisica_ProblemaFisico",
+        back_populates= "problemafisico",
+    )
+
+    def __init__(self, descricao):
+        self.descricao = descricao
+
+
+class Treino_Exercicio(Base):
+    __tablename__ = "treino_exercicio"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    id_treino = Column("id_treino", Integer, ForeignKey("treino.id"), nullable=True)
+    id_exercicio = Column("id_exercicio", Integer, ForeignKey("exercicio.id"), nullable=True)
+
+    treino = relationship(
+        "Treino",
+        back_populates= "treino_exercicio"
+    )
+
+    exercicio = relationship(
+        "Exercicio",
+        back_populates= "treino_exercicio"
+    )
+
+    def __init__(self, id_treino, id_exercicio):
+        self.id_treino = id_treino
+        self.id_exercicio = id_exercicio
+
+class Treino_Usuario(Base):
+    __tablename__ = "treino_usuario"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    id_treino = Column("id_treino", Integer, ForeignKey("treino.id"), nullable=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("usuario.id"), nullable=True)
+
+    treino = relationship(
+        "Treino",
+        back_populates= "treino_usuario"
+    )
+
+    usuario = relationship(
+        "Usuario",
+        back_populates= "treino_usuario"
+    )
+
+    def __init__(self, id_treino, id_usuario):
+        self.id_treino = id_treino
+        self.id_usuario = id_usuario 
+
+class Alteracao_Treino (Base):
+    __tablename__ = "alteracao_treino"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    id_treino = Column("id_treino", Integer, ForeignKey("treino.id"), nullable=True)
+    id_instrutor = Column("id_instrutor", Integer, ForeignKey("instrutor.id"), nullable=True)
+    data_alteracao = Column("data_alteracao", Date, nullable=True,)
+
+    instrutor = relationship(
+        "Instrutor",
+        back_populates= "alteracao_treino"
+    )
+
+    treino = relationship(
+            "Treino",
+            back_populates= "alteracao_treino"
+        )
+
+    def __init__(self, id_treino, id_instrutor):
+        self.id_treino = id_treino
+        self.id_instrutor = id_instrutor
+
+class AvaliacaoFisica_ProblemaFisico(Base):
+    __tablename__ = "avaliacaofisica_problemafisico"
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    id_avaliacaofisica = Column("id_avaliacaofisica", Integer, ForeignKey("avaliacaofisica.id"), nullable=True)
+    id_problemafisico = Column("problemafisico", Integer, ForeignKey("problemafiscio.id"), nullable=True)
+
+    avaliacaofisica = relationship(
+        "AvaliacaoFisica",
+        back_populates="avaliacaofisica_problemafisico"
+    )
+
+    problemafisico = relationship(
+        "ProblemaFisico",
+        back_populates="avaliacaofisica_problemafisico"
+    )    
+
+Base.metadata.create_all(bind=db)
